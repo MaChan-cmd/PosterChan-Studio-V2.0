@@ -1,0 +1,826 @@
+<!DOCTYPE html>
+<html lang="id" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>PosterChan Studio - Generator Poster Profesional AI</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    colors: {
+                        brand: {
+                            50: '#fff7ed',
+                            100: '#ffedd5',
+                            200: '#fed7aa',
+                            300: '#fdba74',
+                            400: '#fb923c',
+                            500: '#f97316',
+                            600: '#ea580c',
+                            700: '#c2410c',
+                            800: '#9a3412',
+                            900: '#7c2d12',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap');
+        
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            transition: background-color 0.3s ease, color 0.3s ease;
+            overflow-x: hidden;
+        }
+
+        .glass-card {
+            background: rgba(255, 255, 255, 1);
+            border: 1px solid #fb923c; 
+            box-shadow: 0 4px 12px -2px rgba(124, 45, 18, 0.08);
+        }
+
+        .dark .glass-card {
+            background: rgba(28, 13, 2, 0.8);
+            border: 1px solid rgba(251, 146, 60, 0.3);
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.5);
+        }
+
+        .gradient-btn {
+            background: linear-gradient(135deg, #f97316 0%, #ea580c 100%);
+            transition: all 0.3s ease;
+        }
+
+        .gradient-btn:hover:not(:disabled) {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 15px -3px rgba(249, 115, 22, 0.4);
+        }
+
+        .loader {
+            border: 3px solid #ffedd5;
+            border-top: 3px solid #f97316;
+            border-radius: 50%;
+            width: 20px;
+            height: 20px;
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .ratio-toggle {
+            display: flex;
+            background: #fed7aa; 
+            padding: 4px;
+            border-radius: 12px;
+        }
+
+        .dark .ratio-toggle {
+            background: #431407;
+        }
+
+        .ratio-btn {
+            flex: 1;
+            padding: 8px;
+            border-radius: 8px;
+            font-size: 11px;
+            font-weight: 700;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.2s;
+            color: #7c2d12; 
+        }
+        .dark .ratio-btn {
+            color: #fdba74;
+        }
+
+        .ratio-btn.active {
+            background: white;
+            color: #ea580c;
+            box-shadow: 0 2px 4px rgba(124, 45, 18, 0.1);
+        }
+
+        .dark .ratio-btn.active {
+            background: #f97316;
+            color: white;
+        }
+
+        .upload-zone {
+            @apply flex flex-col items-center justify-center w-full h-28 border-2 border-dashed rounded-2xl cursor-pointer transition-all duration-300 bg-orange-100/40 dark:bg-orange-900/10 overflow-hidden relative;
+            border-color: #f97316; 
+        }
+
+        .upload-zone:hover {
+            @apply bg-white dark:bg-orange-900/20 shadow-md;
+            border-color: #ea580c;
+            border-style: solid;
+        }
+
+        .divider-container {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin: 16px 0;
+        }
+        .divider-line {
+            flex: 1;
+            height: 1px;
+            background: #fb923c;
+        }
+        .dark .divider-line {
+            background: #c2410c;
+        }
+        .divider-text {
+            font-size: 10px;
+            font-weight: 800;
+            color: #9a3412; 
+            letter-spacing: 0.1em;
+            text-transform: uppercase;
+        }
+
+        input, select, textarea {
+            color: #431407 !important;
+            appearance: none;
+        }
+        .dark input, .dark select, .dark textarea {
+            color: #fff7ed !important;
+        }
+
+        .quantity-control {
+            display: flex;
+            align-items: center;
+            background: white;
+            border: 2px solid #fed7aa;
+            border-radius: 12px;
+            overflow: hidden;
+            padding: 0;
+        }
+        .dark .quantity-control {
+            background: rgba(124, 45, 18, 0.2);
+            border-color: #7c2d12;
+        }
+        .qty-btn {
+            width: 42px;
+            height: 42px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.2s;
+            color: #ea580c;
+            background: #fff7ed;
+        }
+        .dark .qty-btn {
+            background: #431407;
+            color: #fdba74;
+        }
+        .qty-btn:hover {
+            background: #fed7aa;
+        }
+        .dark .qty-btn:hover {
+            background: #7c2d12;
+        }
+        .qty-display {
+            font-size: 13px;
+            font-weight: 800;
+            color: #431407;
+        }
+        .dark .qty-display {
+            color: #fff7ed;
+        }
+
+        .typography-toggle {
+            position: relative;
+            display: inline-block;
+            width: 34px;
+            height: 20px;
+        }
+        .typography-toggle input { opacity: 0; width: 0; height: 0; }
+        .slider {
+            position: absolute; cursor: pointer; top: 0; left: 0; right: 0; bottom: 0;
+            background-color: #ccc; transition: .4s; border-radius: 34px;
+        }
+        .slider:before {
+            position: absolute; content: ""; height: 14px; width: 14px; left: 3px; bottom: 3px;
+            background-color: white; transition: .4s; border-radius: 50%;
+        }
+        input:checked + .slider { background-color: #f97316; }
+        input:checked + .slider:before { transform: translateX(14px); }
+    </style>
+</head>
+<body class="min-h-screen bg-orange-50/40 dark:bg-[#0f0a05] text-slate-900 dark:text-orange-50">
+
+    <header class="bg-white/95 dark:bg-orange-950/90 backdrop-blur-md border-b border-orange-200 dark:border-orange-900 sticky top-0 z-[60]">
+        <div class="max-w-[1200px] mx-auto px-4 sm:px-6 h-16 flex items-center justify-between">
+            <div class="flex items-center gap-3 sm:gap-6">
+                <div class="flex items-center gap-2 sm:gap-3">
+                    <div class="w-8 h-8 sm:w-10 sm:h-10 bg-gradient-to-br from-orange-500 to-red-600 rounded-lg flex items-center justify-center shadow-lg shadow-orange-500/20">
+                        <i class="fas fa-cat text-white text-sm sm:text-xl"></i>
+                    </div>
+                    <div class="flex flex-col -space-y-1">
+                        <h1 class="text-sm sm:lg font-extrabold bg-clip-text text-transparent bg-gradient-to-r from-orange-700 to-red-700 whitespace-nowrap">
+                            PosterChan Studio
+                        </h1>
+                        <p class="text-[8px] sm:text-[10px] font-bold text-orange-800/70 dark:text-orange-300/60 tracking-tight">
+                            Desain Poster Ikonik dalam Hitungan Dekik
+                        </p>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="flex items-center gap-2 sm:gap-4">
+                <button id="themeToggle" class="p-2 rounded-xl bg-orange-200/50 dark:bg-orange-900/50 text-orange-800 dark:text-orange-300 hover:scale-105 transition-transform border border-orange-300 dark:border-orange-800">
+                    <i id="themeIcon" class="fas fa-sun"></i>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <main class="max-w-[1200px] mx-auto px-4 py-6 space-y-8">
+        
+        <section id="inputPanel" class="w-full">
+            <div class="glass-card p-4 sm:p-6 rounded-[24px] sm:rounded-[32px] space-y-6">
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+                    
+                    <div class="space-y-6">
+                        <!-- SEKSI KOMPOSISI SUBJEK -->
+                        <div class="space-y-5">
+                            <div class="flex items-center gap-2">
+                                <span class="w-1.5 h-4 bg-orange-600 rounded-full"></span>
+                                <label class="text-[10px] sm:text-xs font-bold uppercase tracking-widest text-orange-900 dark:text-orange-100">1. Komposisi Subjek</label>
+                            </div>
+
+                            <div class="p-4 bg-orange-100/50 dark:bg-orange-900/20 rounded-xl border border-orange-200 dark:border-orange-800 space-y-3">
+                                <div class="flex gap-3">
+                                    <i class="fas fa-lightbulb text-orange-600 mt-1"></i>
+                                    <div class="space-y-2">
+                                        <p class="text-[10px] font-bold text-orange-950 dark:text-orange-100 uppercase tracking-wide">Pilihan Metode Input:</p>
+                                        <ul class="text-[9px] leading-relaxed text-orange-900 dark:text-orange-200 space-y-2 list-none">
+                                            <li class="flex items-start gap-1.5">
+                                                <div class="w-3.5 h-3.5 bg-orange-500 rounded-full text-white text-[8px] flex items-center justify-center shrink-0 mt-0.5">1</div>
+                                                <span><strong>Hanya Foto:</strong> Unggah gambar (produk/orang). AI akan fokus mengolah objek tersebut menjadi poster.</span>
+                                            </li>
+                                            <li class="flex items-start gap-1.5">
+                                                <div class="w-3.5 h-3.5 bg-orange-500 rounded-full text-white text-[8px] flex items-center justify-center shrink-0 mt-0.5">2</div>
+                                                <span><strong>Hanya Deskripsi:</strong> Ketik ide Anda di kotak teks. AI akan menciptakan subjek dari nol sesuai imajinasi Anda.</span>
+                                            </li>
+                                            <li class="flex items-start gap-1.5">
+                                                <div class="w-3.5 h-3.5 bg-orange-500 rounded-full text-white text-[8px] flex items-center justify-center shrink-0 mt-0.5">3</div>
+                                                <span><strong>Gabungkan Keduanya:</strong> Unggah foto <u>DAN</u> ketik deskripsi untuk memodifikasi foto tersebut (misal: "Ubah mobil ini jadi warna emas").</span>
+                                            </li>
+                                        </ul>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <div class="space-y-4">
+                                <div class="space-y-2">
+                                    <div class="flex justify-between items-end mb-1">
+                                        <label class="text-[9px] sm:text-[10px] font-bold text-orange-700 dark:text-orange-300 uppercase tracking-tight ml-1">Unggah Objek (Opsional)</label>
+                                    </div>
+                                    <div class="relative group">
+                                        <input type="file" id="objectInput" accept="image/*" class="hidden">
+                                        <label for="objectInput" class="upload-zone">
+                                            <div id="objectPlaceholder" class="flex flex-col items-center text-center px-4">
+                                                <i class="fas fa-image text-orange-700 dark:text-orange-400 text-xl mb-2"></i>
+                                                <span class="text-[9px] sm:text-[10px] font-bold text-orange-900 dark:text-orange-100 uppercase tracking-wider">Klik untuk Pilih Foto</span>
+                                            </div>
+                                            <img id="objectPreview" class="hidden h-full w-full object-contain p-2 z-10 bg-white dark:bg-orange-950">
+                                            <button id="resetObjectBtn" class="hidden absolute top-2 right-2 w-7 h-7 bg-orange-600 text-white rounded-lg flex items-center justify-center z-20"><i class="fas fa-times text-[10px]"></i></button>
+                                        </label>
+                                    </div>
+                                </div>
+
+                                <div class="divider-container">
+                                    <div class="divider-line"></div>
+                                    <span class="divider-text text-[9px]">Atau/Dan Teks</span>
+                                    <div class="divider-line"></div>
+                                </div>
+
+                                <div class="space-y-2">
+                                    <label class="text-[9px] sm:text-[10px] font-bold text-orange-700 dark:text-orange-300 uppercase">Deskripsi Ide / Instruksi Edit</label>
+                                    <textarea id="promptInput" rows="4" 
+                                        class="w-full px-4 py-3 rounded-2xl border-2 border-orange-200 dark:border-orange-800 bg-white dark:bg-orange-900/20 focus:ring-2 focus:ring-orange-600 outline-none transition-all text-sm leading-relaxed"
+                                        placeholder="Jelaskan subjek yang ingin dibuat atau perubahan pada foto..."></textarea>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- SEKSI DNA ARTISTIK -->
+                        <div class="space-y-4 pt-4 border-t border-orange-100 dark:border-orange-900/50">
+                            <div class="flex items-center gap-2">
+                                <span class="w-1.5 h-4 bg-orange-600 rounded-full"></span>
+                                <label class="text-[10px] sm:text-xs font-bold uppercase tracking-widest text-orange-900 dark:text-orange-100">2. DNA Artistik (Opsional)</label>
+                            </div>
+
+                            <div class="p-4 bg-orange-100/50 dark:bg-orange-900/20 rounded-xl border border-orange-200 dark:border-orange-800 space-y-3">
+                                <div class="flex gap-3">
+                                    <i class="fas fa-lightbulb text-orange-600 mt-1"></i>
+                                    <div class="space-y-2">
+                                        <p class="text-[10px] font-bold text-orange-950 dark:text-orange-100 uppercase tracking-wide">Keterangan Opsional:</p>
+                                        <p class="text-[9px] leading-relaxed text-orange-900 dark:text-orange-200">
+                                            Gambar yang diunggah akan dijadikan <strong>referensi gaya poster</strong> yang akan dibuat. AI akan meniru nuansa warna dan komposisi artistik dari gambar ini.
+                                        </p>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <div class="relative group">
+                                <input type="file" id="styleInput" accept="image/*" class="hidden">
+                                <label for="styleInput" class="upload-zone h-24 border-orange-500/30">
+                                    <div id="stylePlaceholder" class="flex flex-col items-center text-center">
+                                        <i class="fas fa-dna text-orange-600 dark:text-orange-400 text-lg mb-1"></i>
+                                        <span class="text-[9px] font-bold text-orange-900 dark:text-orange-100 uppercase tracking-wider">Klik untuk Pilih Referensi Gaya</span>
+                                    </div>
+                                    <img id="stylePreview" class="hidden h-full w-full object-contain p-2 z-10 bg-white dark:bg-orange-950">
+                                    <button id="resetStyleBtn" class="hidden absolute top-2 right-2 w-7 h-7 bg-orange-600 text-white rounded-lg flex items-center justify-center z-20"><i class="fas fa-times text-[10px]"></i></button>
+                                </label>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="space-y-6">
+                        <!-- SEKSI TIPOGRAFI -->
+                        <div class="space-y-4 p-4 rounded-[20px] bg-orange-100/30 dark:bg-orange-900/10 border border-orange-200/50 dark:border-orange-800/50 transition-all" id="typographyContainer">
+                            <div class="flex items-center justify-between">
+                                <div class="flex items-center gap-2">
+                                    <span class="w-1 h-4 bg-amber-600 rounded-full"></span>
+                                    <label class="text-[10px] sm:text-xs font-bold uppercase tracking-widest text-orange-900 dark:text-orange-100">3. Tipografi</label>
+                                </div>
+                                <label class="typography-toggle">
+                                    <input type="checkbox" id="typographyToggle" checked>
+                                    <span class="slider"></span>
+                                </label>
+                            </div>
+
+                            <div class="p-3 bg-orange-100/50 dark:bg-orange-900/20 rounded-xl border border-orange-200 dark:border-orange-800 space-y-2">
+                                <div class="flex gap-2.5">
+                                    <i class="fas fa-lightbulb text-orange-600 mt-0.5 text-xs"></i>
+                                    <div class="space-y-1.5">
+                                        <p class="text-[9px] font-bold text-orange-950 dark:text-orange-100 uppercase tracking-wide">Panduan Penggunaan:</p>
+                                        <ul class="text-[8px] leading-relaxed text-orange-900 dark:text-orange-200 space-y-1 list-disc ml-3">
+                                            <li>Gunakan <strong>Sakelar (Toggle)</strong> di kanan atas untuk mengaktifkan atau mematikan fitur teks sepenuhnya.</li>
+                                            <li>Teks yang Anda masukkan akan <strong>divisualisasikan langsung</strong> ke dalam desain poster yang dihasilkan.</li>
+                                        </ul>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div id="typographyFields" class="space-y-4 transition-opacity duration-300">
+                                <div class="space-y-2">
+                                    <label class="text-[9px] sm:text-[10px] font-bold text-orange-700 dark:text-orange-300 uppercase tracking-tight ml-1">Teks Utama Poster</label>
+                                    <input type="text" id="overlayTextInput" 
+                                        class="w-full px-4 py-3 rounded-2xl border-2 border-orange-200 dark:border-orange-800 bg-white dark:bg-orange-900/20 text-sm"
+                                        placeholder="Judul, Slogan, atau Promo...">
+                                </div>
+                                <div class="grid grid-cols-2 gap-3">
+                                    <div class="space-y-2">
+                                        <label class="text-[9px] sm:text-[10px] font-bold text-orange-700 dark:text-orange-300 uppercase tracking-tight ml-1">Gaya Huruf</label>
+                                        <select id="fontStyleSelect" class="w-full px-3 py-2.5 rounded-xl border-2 border-orange-200 dark:border-orange-800 bg-white dark:bg-orange-900/40 text-[11px] font-bold outline-none">
+                                            <option value="auto-adaptive font pairing" selected>Otomatis (Default)</option>
+                                            <option value="ultra-bold thick grotesque sans">Swiss Impact (Tebal)</option>
+                                            <option value="minimalist geometric clean sans">Geometric Pro (Bersih)</option>
+                                            <option value="futuristic tech-inspired sans">Tech Cyber (Masa Depan)</option>
+                                            <option value="elegant luxury serif">Luxury Serif (Mewah)</option>
+                                            <option value="vintage hand-drawn script">Vintage Script (Klasik)</option>
+                                            <option value="bold stencil industrial">Industrial Stencil</option>
+                                        </select>
+                                    </div>
+                                    <div class="space-y-2">
+                                        <label class="text-[9px] sm:text-[10px] font-bold text-orange-700 dark:text-orange-300 uppercase tracking-tight ml-1">Warna Teks</label>
+                                        <select id="textColorSelect" class="w-full px-3 py-2.5 rounded-xl border-2 border-orange-200 dark:border-orange-800 bg-white dark:bg-orange-900/40 text-[11px] font-bold outline-none">
+                                            <option value="auto-adaptive contrast" selected>Otomatis (Default)</option>
+                                            <option value="pure brilliant white">Putih Berlian</option>
+                                            <option value="deep obsidian matte black">Hitam Matte</option>
+                                            <option value="royal gold metallic">Emas Royal</option>
+                                            <option value="neon electric cyan glow">Neon Cyan</option>
+                                        </select>
+                                    </div>
+                                </div>
+                                <div class="space-y-2">
+                                    <label class="text-[9px] sm:text-[10px] font-bold text-orange-700 dark:text-orange-300 uppercase tracking-tight ml-1">Posisi Teks</label>
+                                    <select id="textPositionSelect" class="w-full px-3 py-2.5 rounded-xl border-2 border-orange-200 dark:border-orange-800 bg-white dark:bg-orange-900/40 text-[11px] font-bold outline-none">
+                                        <option value="optimal balanced position" selected>Otomatis (Terbaik)</option>
+                                        <option value="centered horizontally and vertically">Tengah (Center)</option>
+                                        <option value="top third">Atas (Top)</option>
+                                        <option value="bottom third">Bawah (Bottom)</option>
+                                    </select>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- SEKSI FINALISASI -->
+                        <div class="space-y-4 pt-4 border-t border-orange-100 dark:border-orange-900/50">
+                            <div class="flex items-center gap-2">
+                                <span class="w-1 h-4 bg-slate-600 rounded-full"></span>
+                                <label class="text-[10px] sm:text-xs font-bold uppercase tracking-widest text-orange-900 dark:text-orange-100">4. Finalisasi</label>
+                            </div>
+                            <div class="grid grid-cols-2 gap-3">
+                                <div class="space-y-2">
+                                    <label class="text-[9px] sm:text-[10px] font-bold text-orange-700 dark:text-orange-300 uppercase tracking-tight ml-1">Gaya Poster</label>
+                                    <select id="styleSelect" class="w-full px-3 py-2.5 rounded-xl border-2 border-orange-200 dark:border-orange-800 bg-white dark:bg-orange-900/40 text-[11px] font-bold outline-none">
+                                        <optgroup label="Modern & Bersih">
+                                            <option value="ultra-clean minimalist vector illustration professional advertising" selected>Minimalis Pro (Modern)</option>
+                                            <option value="elegant luxury fashion magazine editorial style high-end photography">Fashion Editorial (Mewah)</option>
+                                            <option value="flat minimalist 2D vector graphic corporate design">Corporate Flat Vector</option>
+                                            <option value="bauhaus art movement geometric primary colors experimental">Bauhaus Geometric</option>
+                                            <option value="swiss design brutalist bold typography hierarchy">Swiss Brutalist (Grid)</option>
+                                        </optgroup>
+                                        <optgroup label="Realistik & Sinematik">
+                                            <option value="dynamic hyper-realistic 3D render cinema lighting studio quality masterpiece">Cinema 3D (Ultra-Realistik)</option>
+                                            <option value="cinematic movie poster high contrast dramatic volumetric lighting noir">Film Sinematik (Drama)</option>
+                                            <option value="macro photography detailed texture depth of field blurred background">Macro Detail (Fokus)</option>
+                                            <option value="epic fantasy illustration breathtaking lighting cinematic composition">Fantasy Epic (Glow)</option>
+                                        </optgroup>
+                                        <optgroup label="Ilustrasi & Seni">
+                                            <option value="vibrant anime manga style sharp lines cell shaded high energy">Anime Dynamic (Modern)</option>
+                                            <option value="classic studio ghibli inspired hand-painted watercolor background soft lighting">Ghibli Style (Lembut)</option>
+                                            <option value="retro 1950s american advertising poster style vintage textured">Retro 50s (Vintage)</option>
+                                            <option value="pop art andy warhol style high contrast vivid saturation">Pop Art (Warhol)</option>
+                                            <option value="psychedelic trippy 1960s concert poster fluid organic shapes">Psychedelic 60s (Fluida)</option>
+                                            <option value="u-kiyo-e traditional japanese woodblock print style aesthetic">Ukiyo-e (Tradisional)</option>
+                                            <option value="soft dreamy oil painting fine art canvas texture">Seni Lukis Cat Minyak</option>
+                                        </optgroup>
+                                        <optgroup label="Alternatif & Tekno">
+                                            <option value="cyberpunk futuristic neon glow synthwave grid aesthetic">Cyberpunk Neon (Futuristik)</option>
+                                            <option value="vaporwave aesthetic 80s nostalgia pastel colors glitch art">Vaporwave Retro (Pastel)</option>
+                                            <option value="gritty urban street art graffiti stencil underground style">Street Art (Graffiti)</option>
+                                            <option value="glitch art digital distortion pixelated data corruption aesthetic">Digital Glitch (Distorsi)</option>
+                                            <option value="surrealist dreamlike composition bizarre juxtaposed elements">Surealisme (Mimpi)</option>
+                                            <option value="dark academia moody gothic Victorian vintage aesthetic">Dark Academia (Goth)</option>
+                                            <option value="liminal space eerie empty haunting architectural aesthetic">Liminal Space (Eerie)</option>
+                                        </optgroup>
+                                    </select>
+                                </div>
+                                <div class="space-y-2">
+                                    <label class="text-[9px] sm:text-[10px] font-bold text-orange-700 dark:text-orange-300 uppercase tracking-tight ml-1">Latar Belakang</label>
+                                    <select id="bgStyleSelect" class="w-full px-3 py-2.5 rounded-xl border-2 border-orange-200 dark:border-orange-800 bg-white dark:bg-orange-900/40 text-[11px] font-bold outline-none">
+                                        <option value="auto-adaptive background based on subject and poster style" selected>Otomatis (Terbaik)</option>
+                                        <option value="clean solid minimal studio background with soft floor shadow">Studio Minimalis (Shadow)</option>
+                                        <option value="pure high-key white background for product shots">Putih Bersih (High-Key)</option>
+                                        <option value="deep black matte background with dramatic rim lighting">Hitam Matte (Dramatis)</option>
+                                        <option value="abstract geometric patterns with subtle depth and shadows">Abstrak Geometris</option>
+                                        <option value="vibrant colorful liquid gradient mesh organic flow">Gradasi Cair (Vibrant)</option>
+                                        <option value="detailed cinematic landscape environment immersive atmosphere">Pemandangan Sinematik</option>
+                                        <option value="cyberpunk city street night neon rain reflections">Cyberpunk City (Neon)</option>
+                                        <option value="highly textured industrial grunge metallic scratched background">Industrial Metal (Grunge)</option>
+                                        <option value="soft bokeh blurred photography city lights background creamy texture">Bokeh Lembut (Creamy)</option>
+                                        <option value="textured vintage paper grain parchment aesthetic background">Kertas Tua (Vintage)</option>
+                                        <option value="brutalist raw concrete texture with architectural shadows">Beton Kasar (Brutalist)</option>
+                                        <option value="dramatic dark moody atmosphere with a single focused spotlight">Spotlight Dramatis</option>
+                                        <option value="ethereal cosmic space nebula stars galaxy background">Kosmik & Nebula (Bintang)</option>
+                                        <option value="tropical lush jungle greenery soft sunlight filtering through">Hutan Tropis (Sunlight)</option>
+                                        <option value="luxury marble texture with gold veins elegant background">Marmer Mewah (Emas)</option>
+                                    </select>
+                                </div>
+                            </div>
+                            <div class="grid grid-cols-2 gap-3">
+                                <div class="space-y-2">
+                                    <label class="text-[9px] sm:text-[10px] font-bold text-orange-700 dark:text-orange-300 uppercase tracking-tight ml-1">Rasio Gambar</label>
+                                    <select id="sizeSelect" class="w-full px-3 py-2.5 rounded-xl border-2 border-orange-200 dark:border-orange-800 bg-white dark:bg-orange-900/40 text-[11px] font-bold outline-none">
+                                        <option value="1:1.414" selected>Poster A (1:1.414) - Default</option>
+                                        <option value="2:3">Film Poster (2:3)</option>
+                                        <option value="3:4">Klasik (3:4)</option>
+                                        <option value="1:1">Kotak (1:1) - Media Sosial</option>
+                                        <option value="9:16">Story (9:16) - HP Vertical</option>
+                                        <option value="4:5">Portrait IG (4:5)</option>
+                                        <option value="16:9">Widescreen (16:9) - Banner</option>
+                                    </select>
+                                </div>
+                                <div class="space-y-2">
+                                    <label class="text-[9px] sm:text-[10px] font-bold text-orange-700 dark:text-orange-300 uppercase tracking-tight ml-1">Orientasi</label>
+                                    <div class="ratio-toggle">
+                                        <div class="ratio-btn active" data-ratio="portrait">Potret</div>
+                                        <div class="ratio-btn" data-ratio="landscape">Lanskap</div>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <div class="flex items-center gap-4">
+                                <div class="flex-1 space-y-2">
+                                    <label class="text-[9px] sm:text-[10px] font-bold text-orange-700 dark:text-orange-300 uppercase tracking-tight ml-1">Jumlah Poster</label>
+                                    <div class="quantity-control">
+                                        <button id="qtyMinus" class="qty-btn"><i class="fas fa-minus text-[12px]"></i></button>
+                                        <div class="flex-1 text-center qty-display" id="qtyNumber">1</div>
+                                        <button id="qtyPlus" class="qty-btn"><i class="fas fa-plus text-[12px]"></i></button>
+                                    </div>
+                                    <div class="px-1">
+                                        <p class="text-[8px] font-bold italic text-orange-700 dark:text-orange-400 opacity-80">* Maksimal 7</p>
+                                    </div>
+                                </div>
+                                <div class="flex-[2] flex flex-col justify-end">
+                                    <button id="generateBtn" class="gradient-btn text-white font-black py-3.5 rounded-2xl flex items-center justify-center gap-3 shadow-xl h-[48px]">
+                                        <span id="btnText" class="uppercase tracking-widest text-[11px]">MULAI PRODUKSI</span>
+                                        <div id="btnLoader" class="loader hidden border-white border-t-transparent"></div>
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="galleryPanel" class="w-full">
+            <div class="flex items-center justify-between mb-6 border-b-2 border-orange-100 dark:border-orange-900 pb-4">
+                <div class="flex items-center gap-3">
+                    <h2 class="text-xl sm:text-2xl font-black text-orange-950 dark:text-orange-50 tracking-tight">Galeri Poster</h2>
+                    <span id="statusMessage" class="text-[8px] font-black text-orange-900 dark:text-orange-200 uppercase tracking-widest px-3 py-1 bg-orange-200/50 dark:bg-orange-900/60 rounded-full border border-orange-300 dark:border-orange-800">
+                        Status: Siap
+                    </span>
+                </div>
+            </div>
+            <div id="resultsGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 sm:gap-8"></div>
+            <div id="emptyState" class="flex flex-col items-center justify-center py-20 text-center glass-card rounded-[32px] border-dashed border-orange-300">
+                <div class="w-16 h-16 bg-orange-100 dark:bg-orange-900/40 rounded-3xl flex items-center justify-center mb-6">
+                    <i class="fas fa-microchip text-orange-500 text-2xl"></i>
+                </div>
+                <h3 class="text-lg font-black text-orange-950 dark:text-orange-50 uppercase tracking-tight">Menunggu Instruksi</h3>
+            </div>
+        </section>
+    </main>
+
+    <script>
+        const apiKey = "";
+        const VISION_URL = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-09-2025:generateContent?key=${apiKey}`;
+        const IMAGE_EDIT_URL = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-image-preview:generateContent?key=${apiKey}`;
+
+        let base64Object = null;
+        let base64Style = null;
+        let selectedOrientation = 'portrait';
+        let posterQuantity = 1;
+
+        const themeToggle = document.getElementById('themeToggle');
+        const themeIcon = document.getElementById('themeIcon');
+        const promptInput = document.getElementById('promptInput');
+        const overlayTextInput = document.getElementById('overlayTextInput');
+        const generateBtn = document.getElementById('generateBtn');
+        const resultsGrid = document.getElementById('resultsGrid');
+        const emptyState = document.getElementById('emptyState');
+        const statusMessage = document.getElementById('statusMessage');
+        const objectInput = document.getElementById('objectInput');
+        const objectPreview = document.getElementById('objectPreview');
+        const objectPlaceholder = document.getElementById('objectPlaceholder');
+        const resetObjectBtn = document.getElementById('resetObjectBtn');
+        const styleInput = document.getElementById('styleInput');
+        const stylePreview = document.getElementById('stylePreview');
+        const stylePlaceholder = document.getElementById('stylePlaceholder');
+        const resetStyleBtn = document.getElementById('resetStyleBtn');
+        
+        const textPositionSelect = document.getElementById('textPositionSelect');
+        const bgStyleSelect = document.getElementById('bgStyleSelect');
+        const styleSelect = document.getElementById('styleSelect');
+        const sizeSelect = document.getElementById('sizeSelect');
+        const fontStyleSelect = document.getElementById('fontStyleSelect');
+        const textColorSelect = document.getElementById('textColorSelect');
+        const typographyToggle = document.getElementById('typographyToggle');
+        const typographyFields = document.getElementById('typographyFields');
+        const qtyNumber = document.getElementById('qtyNumber');
+        const qtyMinus = document.getElementById('qtyMinus');
+        const qtyPlus = document.getElementById('qtyPlus');
+
+        typographyToggle.addEventListener('change', () => {
+            const isEnabled = typographyToggle.checked;
+            typographyFields.style.opacity = isEnabled ? '1' : '0.3';
+            typographyFields.style.pointerEvents = isEnabled ? 'auto' : 'none';
+        });
+
+        qtyMinus.onclick = () => { if (posterQuantity > 1) { posterQuantity--; qtyNumber.innerText = posterQuantity; } };
+        qtyPlus.onclick = () => { if (posterQuantity < 7) { posterQuantity++; qtyNumber.innerText = posterQuantity; } };
+
+        themeToggle.addEventListener('click', () => {
+            const isDark = document.documentElement.classList.toggle('dark');
+            themeIcon.className = isDark ? 'fas fa-sun' : 'fas fa-moon';
+        });
+
+        document.querySelectorAll('.ratio-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                document.querySelectorAll('.ratio-btn').forEach(b => b.classList.remove('active'));
+                btn.classList.add('active');
+                selectedOrientation = btn.dataset.ratio;
+            });
+        });
+
+        function handleFileSelect(input, preview, placeholder, callback, resetBtn = null) {
+            input.addEventListener('change', (e) => {
+                const file = e.target.files[0];
+                if (file) {
+                    const reader = new FileReader();
+                    reader.onload = (ev) => {
+                        const base64 = ev.target.result.split(',')[1];
+                        preview.src = ev.target.result;
+                        preview.classList.remove('hidden');
+                        placeholder.classList.add('hidden');
+                        if (resetBtn) resetBtn.classList.remove('hidden');
+                        callback(base64);
+                    };
+                    reader.readAsDataURL(file);
+                }
+            });
+        }
+
+        resetObjectBtn.addEventListener('click', () => {
+            base64Object = null; objectInput.value = "";
+            objectPreview.classList.add('hidden');
+            objectPlaceholder.classList.remove('hidden');
+            resetObjectBtn.classList.add('hidden');
+        });
+
+        resetStyleBtn.addEventListener('click', () => {
+            base64Style = null; styleInput.value = "";
+            stylePreview.classList.add('hidden');
+            stylePlaceholder.classList.remove('hidden');
+            resetStyleBtn.classList.add('hidden');
+        });
+
+        handleFileSelect(objectInput, objectPreview, objectPlaceholder, (b64) => base64Object = b64, resetObjectBtn);
+        handleFileSelect(styleInput, stylePreview, stylePlaceholder, (b64) => base64Style = b64, resetStyleBtn);
+
+        async function fetchWithRetry(url, options, retries = 5) {
+            for (let i = 0; i < retries; i++) {
+                try {
+                    const response = await fetch(url, options);
+                    if (response.ok) return await response.json();
+                    if (response.status === 429) await new Promise(r => setTimeout(r, Math.pow(2, i) * 1000));
+                } catch (e) {}
+            }
+            throw new Error("Koneksi gagal.");
+        }
+
+        async function identifyObject(base64) {
+            if (!base64) return null;
+            try {
+                const res = await fetchWithRetry(VISION_URL, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        contents: [{ parts: [{ text: "Identify the main object in this image (3 words max)." }, { inlineData: { mimeType: "image/png", data: base64 } }] }]
+                    })
+                });
+                return res.candidates?.[0]?.content?.parts?.[0]?.text?.trim() || "subject";
+            } catch (e) { return "subject"; }
+        }
+
+        generateBtn.addEventListener('click', async () => {
+            if (!promptInput.value.trim() && !base64Object) return;
+            setLoading(true);
+            emptyState.classList.add('hidden');
+            
+            const currentRatio = sizeSelect.value;
+            const currentOrientation = selectedOrientation;
+
+            try {
+                let objectName = "subject";
+                if (base64Object) objectName = await identifyObject(base64Object);
+                for (let i = 0; i < posterQuantity; i++) {
+                    const imgUrl = await generatePoster(objectName);
+                    if (imgUrl) addPosterToGrid(imgUrl, currentRatio, currentOrientation);
+                }
+            } catch (err) {} finally { setLoading(false); }
+        });
+
+        async function generatePoster(detectedObject) {
+            const userPrompt = promptInput.value;
+            const style = styleSelect.value;
+            const background = bgStyleSelect.value;
+            const rawSize = sizeSelect.value; 
+            
+            let finalAspectRatio = rawSize;
+            // Jika bukan 1:1, sesuaikan rasio berdasarkan orientasi
+            if (rawSize !== "1:1" && selectedOrientation === 'landscape') {
+                const [w, h] = rawSize.split(':');
+                finalAspectRatio = `${h}:${w}`;
+            }
+
+            let finalPrompt = `Professional ${style} poster with ${background}. Exact aspect ratio must be ${finalAspectRatio}. Subject: ${detectedObject}. Concept: ${userPrompt}. `;
+            
+            if (typographyToggle.checked) {
+                const overlayText = overlayTextInput.value;
+                const position = textPositionSelect.value;
+                if (overlayText) {
+                    finalPrompt += `Include text overlay "${overlayText}" with ${fontStyleSelect.value} font style and ${textColorSelect.value} color. The text should be ${position}. `;
+                }
+            } else {
+                finalPrompt += "Ensure NO text or letters are visible on the image. ";
+            }
+            
+            // Orientasi diabaikan untuk 1:1
+            if (rawSize !== "1:1") {
+                finalPrompt += `Align composition for a ${selectedOrientation} layout. `;
+            } else {
+                finalPrompt += `Align composition for a perfectly centered square layout. `;
+            }
+
+            const parts = [{ text: finalPrompt }];
+            if (base64Object) parts.push({ inlineData: { mimeType: "image/png", data: base64Object } });
+            if (base64Style) parts.push({ inlineData: { mimeType: "image/png", data: base64Style } });
+
+            const res = await fetchWithRetry(IMAGE_EDIT_URL, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ contents: [{ parts }], generationConfig: { responseModalities: ['TEXT', 'IMAGE'] } })
+            });
+            const b64 = res.candidates?.[0]?.content?.parts?.find(p => p.inlineData)?.inlineData?.data;
+            return b64 ? `data:image/png;base64,${b64}` : null;
+        }
+
+        function addPosterToGrid(url, ratioStr, orientation) {
+            const [w, h] = ratioStr.split(':').map(Number);
+            // Untuk preview galeri, 1:1 mengabaikan orientation
+            const aspectValue = (ratioStr === "1:1") ? "1/1" : (orientation === 'landscape' ? `${h}/${w}` : `${w}/${h}`);
+
+            const div = document.createElement('div');
+            div.className = "image-card bg-white dark:bg-orange-950/40 rounded-[32px] overflow-hidden shadow-2xl border-2 border-orange-100 dark:border-orange-800 p-4 transition-all hover:scale-[1.02]";
+            
+            div.innerHTML = `
+                <div class="rounded-2xl overflow-hidden bg-orange-100 dark:bg-orange-900/20 mb-4 shadow-inner" style="aspect-ratio: ${aspectValue};">
+                    <img src="${url}" class="w-full h-full object-cover">
+                </div>
+                <div class="flex gap-2">
+                     <button onclick="downloadWithRatio('${url}', '${ratioStr}', '${orientation}')" class="flex-1 py-3 bg-orange-700 text-white rounded-xl text-[10px] font-black uppercase tracking-widest hover:bg-orange-800">Unduh HQ</button>
+                     <button onclick="this.closest('.image-card').remove()" class="px-5 bg-orange-100 dark:bg-orange-800 text-orange-900 dark:text-orange-100 border-2 border-orange-200 dark:border-orange-700 rounded-xl hover:bg-red-500 hover:text-white transition-colors"><i class="fas fa-trash-can"></i></button>
+                </div>
+            `;
+            resultsGrid.prepend(div);
+        }
+
+        /**
+         * LOGIKA UNDUH: 
+         * Jika rasio 1:1, abaikan parameter orientation.
+         */
+        function downloadWithRatio(dataUrl, ratioStr, orientation) {
+            const img = new Image();
+            img.onload = function() {
+                let [wRatio, hRatio] = ratioStr.split(':').map(Number);
+                
+                // KETENTUAN KHUSUS: Jika 1:1, jangan hitung orientasi.
+                if (ratioStr === "1:1") {
+                    wRatio = 1;
+                    hRatio = 1;
+                } else if (orientation === 'landscape') {
+                    // Balik rasio jika orientasi lanskap untuk rasio selain 1:1
+                    [wRatio, hRatio] = [hRatio, wRatio];
+                }
+
+                const baseResolution = 2048;
+                let targetW, targetH;
+
+                if (wRatio >= hRatio) {
+                    targetW = baseResolution;
+                    targetH = Math.round(baseResolution * (hRatio / wRatio));
+                } else {
+                    targetH = baseResolution;
+                    targetW = Math.round(baseResolution * (wRatio / hRatio));
+                }
+
+                const canvas = document.createElement('canvas');
+                canvas.width = targetW;
+                canvas.height = targetH;
+                const ctx = canvas.getContext('2d');
+
+                const imgRatio = img.width / img.height;
+                const targetRatio = targetW / targetH;
+                
+                let drawW, drawH, drawX, drawY;
+
+                if (imgRatio > targetRatio) {
+                    drawH = targetH;
+                    drawW = targetH * imgRatio;
+                    drawX = (targetW - drawW) / 2;
+                    drawY = 0;
+                } else {
+                    drawW = targetW;
+                    drawH = targetW / imgRatio;
+                    drawX = 0;
+                    drawY = (targetH - drawH) / 2;
+                }
+
+                ctx.fillStyle = "white"; 
+                ctx.fillRect(0, 0, targetW, targetH);
+                ctx.drawImage(img, drawX, drawY, drawW, drawH);
+
+                const link = document.createElement('a');
+                // Penamaan file juga disesuaikan untuk 1:1
+                const finalFileLabel = (ratioStr === "1:1") ? "Square-1x1" : `${orientation}-${ratioStr.replace(':','x')}`;
+                link.download = `PosterChan-${finalFileLabel}-${Date.now()}.png`;
+                link.href = canvas.toDataURL('image/png', 1.0);
+                link.click();
+            };
+            img.src = dataUrl;
+        }
+
+        function setLoading(state) {
+            generateBtn.disabled = state;
+            document.getElementById('btnLoader').classList.toggle('hidden', !state);
+            document.getElementById('btnText').innerText = state ? 'RENDERING...' : 'MULAI PRODUKSI';
+            statusMessage.innerText = state ? 'RENDERING' : 'SIAP';
+        }
+    </script>
+</body>
+</html>
